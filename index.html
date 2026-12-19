@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game plan map</title>
+<meta name="claude:search" content="A mind-map planner for game design. You split the game into categories chained off the project bubble, add core idea headings, branch them into task bubbles, link related bubbles with dotted lines, tick them off, and open any bubble to add notes, images, GIFs, video links, sketches and a nested checklist, with a progress bar for the whole project. It looks like a dotted notebook canvas with a yellow progress band, similar to a mind map crossed with OneNote and a to-do list.">
+<meta name="gpm-google-client" content="545008005108-vde2ck4oidchtl1mflv5nkjs46vqsonn.apps.googleusercontent.com">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#15161a);--dot:light-dark(#d9d5c8,#2c2e36);--ink:light-dark(#17171a,#f2f0ea);--card:light-dark(#fff,#1f2127);--line:light-dark(#17171a,#5a5d68);--soft:light-dark(#ece8dc,#2a2c34);--mute:light-dark(#5c5a55,#a9a7a0);--sun:#ffd23f;--sunink:#17171a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:600;min-height:38px}
+button:hover{background:var(--soft)}
+:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+input,select,textarea{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px;min-height:38px}
+header{background:var(--sun);color:var(--sunink);padding:10px 16px 12px;display:grid;gap:8px}
+header .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:22px;font-weight:800;line-height:1.05;margin:0 8px 0 0}
+header select,header input,header button{border-color:#17171a;background:#fff;color:#17171a}
+#proj{max-width:220px;font-weight:600}
+#find{position:relative;flex:1 1 150px;max-width:260px}
+#q{width:100%}
+#hits{position:absolute;top:44px;left:0;right:0;z-index:30;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;overflow:auto;max-height:260px}
+#hits button{display:block;width:100%;text-align:left;border:0;border-radius:0}
+#status{font-size:14px}
+#status.bad{background:#17171a;color:#fff;padding:2px 8px;border-radius:6px}
+.prog{display:flex;align-items:center;gap:12px}
+.track{flex:1;height:18px;border:2px solid #17171a;border-radius:99px;background:#fff;overflow:hidden}
+.track i{display:block;height:100%;background:#17171a;width:0;transition:width .3s}
+#pct{font-weight:800;font-size:15px;white-space:nowrap}
+main{flex:1;display:flex;min-height:0;position:relative}
+#map,#tools,#edstage{user-select:none;-webkit-user-select:none}
+#map{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;background-image:radial-gradient(var(--dot) 1.5px,transparent 1.5px);background-size:24px 24px}
+#map.draw{cursor:crosshair}#map.erase{cursor:cell}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.lk{fill:none;stroke-width:3;opacity:.75}
+.ik{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#map.erase .ik,.sk.erase .ik{pointer-events:stroke;cursor:cell}
+.bub{position:absolute;transform:translate(-50%,-50%);width:max-content;max-width:210px;background:var(--card);border:3px solid var(--c);border-radius:18px;padding:8px 10px 8px 8px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;cursor:pointer;user-select:none;box-shadow:3px 4px 0 var(--c)}
+.bub.sel{outline:4px solid var(--sun);outline-offset:3px}
+.bub.root{background:var(--ink);color:var(--bg);--c:var(--ink);padding:14px 14px 14px 12px;border-radius:26px;max-width:250px;box-shadow:none}
+.bub.root .t{font-size:20px;font-weight:800;line-height:1.1}
+.bub .t{font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.bub.done .t{text-decoration:line-through;opacity:.6}
+.bub small{grid-column:2/4;font-size:13px;color:var(--mute)}
+.bub.root small{color:inherit;opacity:.8}
+.bub .mini{grid-column:1/4;height:5px;border-radius:9px;background:var(--soft);overflow:hidden}
+.bub .mini i{display:block;height:100%;background:var(--c)}
+.bub.root .mini{background:#fff3}.bub.root .mini i{background:var(--sun)}
+.ck{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--c);background:var(--card);display:grid;place-items:center;flex:none;color:transparent}
+.ck.on{background:var(--c);color:#fff}
+.bub.root .ck{border-color:var(--sun);background:transparent}.bub.root .ck.on{background:var(--sun);color:#17171a}
+.ck svg{width:14px;height:14px}
+.bub.topic{background:var(--c);color:#fff;border-radius:99px;padding:9px 12px 9px 16px;box-shadow:none}
+.bub.topic .t{font-weight:800}
+.bub.topic small{color:#fff;opacity:.9}
+.bub.topic .mini{background:#fff5;margin:0 6px}.bub.topic .mini i{background:#fff}
+.bub.topic .plus{border-color:#fff;background:transparent;color:#fff}
+.bub.root{border-radius:26px;color:var(--bg);padding:14px 14px 14px 12px}.bub.root small{color:inherit}
+.bub.root .plus{border-color:var(--bg);background:transparent;color:var(--bg)}.bub.root .mini{background:#8886}.bub.root .mini i{background:var(--sun)}
+.num{width:28px;height:28px;border-radius:50%;background:#fff;color:#17171a;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+.todo .num{background:var(--c);color:#fff}
+.ar{stroke:var(--ink);stroke-width:4;fill:none}.ah{fill:var(--ink)}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.bub.step{padding:12px 14px 12px 12px}.bub.step .t{font-size:17px}
+.bub.flowb{background:var(--card);color:var(--ink);border:3px solid var(--ink)}.bub.flowb small{color:var(--mute)}
+.bub.flowb .plus{border-color:var(--ink);color:var(--ink)}.bub.flowb .mini{background:var(--soft)}.bub.flowb .mini i{background:var(--ink)}
+.gd{stroke:#e6261f;stroke-width:1.5;stroke-dasharray:6 6;vector-effect:non-scaling-stroke;fill:none}
+.dl{stroke:var(--ink);stroke-width:5;stroke-dasharray:1 11;stroke-linecap:round;fill:none}
+#map.linking,#map.linking .bub{cursor:alias}
+.hl{fill:var(--c);fill-opacity:.1;stroke:var(--c);stroke-width:3;stroke-opacity:.75}
+.also{position:absolute;top:-9px;right:16px;display:flex;gap:3px}.also i{width:15px;height:15px;border-radius:50%;border:2px solid var(--card)}
+.chip{border-color:var(--c)!important}.chip.on{background:var(--c);color:#fff}.acts button.on{background:var(--ink);color:var(--bg)}
+select.shape{min-height:34px;padding:2px 6px;font-size:14px;margin-left:4px;border-width:1px}
+#mv{font-size:14px;min-height:34px;padding:4px 8px;max-width:100%}
+.plus{width:26px;height:26px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--c);line-height:1;font-size:18px;color:var(--ink);background:var(--card)}
+#tools{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+#tools>*{pointer-events:auto}
+#tools .grp{display:flex;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px;align-items:center}
+#tools button{border:0;min-height:36px;padding:4px 10px}
+#tools button.on{background:var(--ink);color:var(--bg)}
+.sw{width:26px;height:26px;min-height:0!important;padding:0!important;border-radius:50%;border:2px solid var(--card)!important;background:var(--k)!important}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+#crumbs{position:absolute;left:12px;top:10px;right:12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px}
+#crumbs button{min-height:32px;padding:2px 10px}
+#panel{width:390px;max-width:100%;border-left:3px solid var(--line);background:var(--card);display:flex;flex-direction:column}
+#panel[hidden]{display:none}
+#phead{display:flex;gap:8px;align-items:center;padding:12px 12px 8px}
+#ptitle{flex:1;font-size:20px;font-weight:800;border-color:transparent;padding:4px 6px}
+#ptitle:hover,#ptitle:focus{border-color:var(--line)}
+#pbody{overflow:auto;padding:0 14px 20px;display:grid;gap:12px;align-content:start}
+.path{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 6px}
+.path button,.lnk{border:0;background:none;padding:0;min-height:0;text-decoration:underline;font-weight:400;color:inherit}
+.acts,.addrow{display:flex;flex-wrap:wrap;gap:6px}
+.acts button,.addrow button{font-size:14px;min-height:34px;padding:4px 10px}
+h2{font-size:15px;font-weight:800;margin:6px 0 0}
+.blk{position:relative;border:2px solid var(--soft);border-radius:12px;padding:8px}
+.blk textarea{width:100%;border:0;background:none;resize:none;padding:2px;min-height:44px;display:block}
+.blk img{display:block;max-width:100%;border-radius:8px}
+.blk .bt{display:flex;gap:4px;justify-content:flex-end;margin-bottom:4px}
+.blk .bt button{font-size:13px;min-height:28px;padding:0 8px;border-width:1px}
+.vid{display:flex;gap:10px;align-items:center}
+.vid .pl{flex:none;width:52px;height:38px;border-radius:9px;background:#e6261f;display:grid;place-items:center}
+.vid.web .pl{background:#0a5cff}
+.vid input{width:100%;font-weight:600}
+.yt{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-bottom:8px;background:#000}
+.vid a{font-size:14px;overflow-wrap:anywhere;color:inherit}
+.sk{display:block;width:100%;aspect-ratio:2/1;background:var(--bg);border-radius:8px;touch-action:none;cursor:crosshair}
+.todo{display:grid;gap:4px}
+.todo .it{display:flex;gap:8px;align-items:center}
+.todo .it .nm{flex:1;text-align:left;border:0;background:none;padding:6px 4px;font-weight:400}
+.todo .it .nm:hover{text-decoration:underline}
+.todo .it.done .nm{text-decoration:line-through;color:var(--mute)}
+.todo .it small{color:var(--mute);font-size:13px;white-space:nowrap}
+.todo .it .pop{font-size:13px;min-height:30px;padding:2px 8px;border-width:1px}
+form.add{display:flex;gap:6px}form.add input{flex:1}
+#empty,#gate{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:var(--bg)}
+#empty[hidden],#gate[hidden]{display:none}
+#empty div,#gate div{max-width:440px;display:grid;gap:12px}
+#gin{background:var(--sun);color:var(--sunink);font-weight:800}
+#empty h2,#gate h2{font-size:34px;line-height:1.05;margin:0}
+#toast{z-index:80!important;position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 14px;display:flex;gap:12px;align-items:center;z-index:50}
+#toast[hidden]{display:none}
+#toast button{min-height:30px;padding:2px 10px}
+#sheet{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:60}
+#sheet[hidden]{display:none}
+#ed{position:fixed;inset:0;background:var(--bg);z-index:70;display:flex;flex-direction:column}
+#ed[hidden]{display:none}
+#edbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--sun);color:var(--sunink)}
+#edbar button{border-color:#17171a;background:#fff;color:#17171a;min-height:36px;padding:4px 10px}
+#edbar button.on{background:#17171a;color:#fff}#edbar button:disabled{opacity:.45;cursor:default}
+#edbar .sw{border-color:#fff!important}#edbar .sp{flex:1}
+#edstage{flex:1;min-height:0;display:grid;place-items:center;padding:12px;overflow:hidden}
+#edw{position:relative;line-height:0;max-width:100%;max-height:100%}
+#edc{display:block;max-width:100%;max-height:calc(100vh - 150px);touch-action:none;cursor:crosshair;box-shadow:0 0 0 2px var(--line);background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/20px 20px}
+#edsel{position:absolute;border:2px dashed #fff;outline:2px dashed #17171a;outline-offset:-4px;background:#ffd23f33;pointer-events:none}
+#edsel i{position:absolute;width:16px;height:16px;margin:-8px;background:#fff;border:2px solid #17171a;border-radius:3px;pointer-events:auto;touch-action:none}
+#edsel [data-h^=n]{top:0}#edsel [data-h^=s]{top:100%}#edsel [data-h=w],#edsel [data-h=e]{top:50%}
+#edsel [data-h$=w]{left:0}#edsel [data-h$=e]{left:100%}#edsel [data-h=n],#edsel [data-h=s]{left:50%}
+#edsel [data-h=nw],#edsel [data-h=se]{cursor:nwse-resize}#edsel [data-h=ne],#edsel [data-h=sw]{cursor:nesw-resize}#edsel [data-h=n],#edsel [data-h=s]{cursor:ns-resize}#edsel [data-h=e],#edsel [data-h=w]{cursor:ew-resize}
+#edstage{touch-action:none;cursor:crosshair}
+#ednote{padding:0 12px 10px;font-size:14px;color:var(--mute);margin:0}
+#sheet div{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:16px;width:min(640px,100%);display:grid;gap:10px}
+#sheet textarea{width:100%;height:50vh;font:14px/1.4 ui-monospace,monospace}
+@media(max-width:760px){#panel{position:absolute;left:0;right:0;bottom:0;width:auto;height:64%;border-left:0;border-top:3px solid var(--line);border-radius:18px 18px 0 0;z-index:20}h1{font-size:19px}}
+@media(max-width:600px){header{padding:6px 10px 7px;gap:5px}h1{display:none}header .row{flex-wrap:nowrap;gap:6px}header select,header input,header button{min-height:34px;padding:4px 8px;font-size:15px}#proj{flex:1 1 0;max-width:none}#inst{display:none}#folder,#gbtn{flex:none}header [data-a=newproj]{flex:none;white-space:nowrap}#find{flex:1 1 0;max-width:none}#hits{top:38px;left:auto;right:0;width:min(280px,90vw)}.track{height:10px}#pct{font-size:13px}#status:not(.bad){display:none}#status{font-size:13px}#tools{left:8px;right:8px;bottom:8px;gap:4px}#tools button{padding:4px 8px;font-size:15px}#crumbs{top:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>Game plan map</h1>
+    <select id="proj" aria-label="Project"></select>
+    <button data-a="newproj">New project</button>
+    <button id="inst" hidden>Install as app</button>
+    <button id="gbtn" hidden>Reconnect Drive</button>
+    <button id="folder" hidden title="Choose where your plans are saved. Pick a folder inside OneDrive or Google Drive to back them up and sync between computers.">Save folder</button>
+    <div id="find"><input id="q" type="search" placeholder="Search tasks and notes" aria-label="Search"><div id="hits" hidden></div></div>
+  </div>
+  <div class="prog"><div class="track"><i id="bar"></i></div><span id="pct"></span><span id="status">Loading your plans…</span></div>
+</header>
+<main>
+  <div id="map">
+    <div id="world"><svg id="svg"></svg><div id="bubs"></div></div>
+    <div id="crumbs"></div>
+    <div id="tools">
+      <div class="grp"><button data-a="tool" data-v="move">Move</button><button data-a="tool" data-v="draw">Draw</button><button data-a="tool" data-v="erase">Erase</button><span id="sws"></span></div>
+      <div class="grp"><button data-a="addstep" title="Add a category like Gameplay or UI">+ Category</button><button data-a="tidy" title="Line every bubble up neatly under its category">Tidy up</button><button data-a="snap" title="While dragging, line a bubble up with others across or up and down">Snap</button></div>
+      <div class="grp"><button data-a="undo" title="Undo (Ctrl+Z)">Undo</button></div>
+      <div class="grp"><button data-a="zout" aria-label="Zoom out">−</button><button data-a="fit">Fit</button><button data-a="zin" aria-label="Zoom in">+</button></div>
+      <div class="grp"><button data-a="copy" title="Copy the whole plan as a tidy outline to paste into an AI chat">Copy plan for AI</button></div>
+    </div>
+    <div id="gate" hidden><div>
+      <h2>Your plans live in your Google Drive</h2>
+      <p style="margin:0">Sign in once and this page saves into a folder called Game Plan Map in your own Drive, the same folder the Windows app uses. It can only see the files it creates there, nothing else in your Drive.</p>
+      <button id="gin" class="pri">Continue with Google Drive</button>
+      <button id="gskip">Use without Drive, saved in this browser only</button>
+      <p id="gmsg" style="margin:0" role="status"></p>
+    </div></div>
+    <div id="empty" hidden><div>
+      <h2>What game is in your head?</h2>
+      <p style="margin:0">Give it a name. You start with four categories chained off the project: Starter Content, Gameplay, Progression and UI. Core ideas like Weapons or Character branch out of each category and share its colour, related bubbles can be joined with dotted links, and everything can hold notes, pictures, GIFs, video links, sketches and its own checklist.</p>
+      <form class="add" id="startform"><input id="startname" placeholder="Name of the game" aria-label="Name of the game"><button>Start</button></form>
+      <button data-a="example">Show me a small example first</button>
+    </div></div>
+  </div>
+  <aside id="panel" hidden></aside>
+</main>
+<input type="file" id="file" accept="image/*" hidden>
+<div id="toast" hidden><span id="tmsg"></span><button data-a="undo" id="tundo">Undo</button></div>
+<div id="ed" hidden>
+  <div id="edbar">
+    <button data-a="edtool" data-v="draw">Draw</button><button data-a="edtool" data-v="select">Select box</button><span id="edsw"></span>
+    <button data-a="edcrop" title="Keep only what is inside the box">Crop to box</button>
+    <button data-a="edsplit" title="Copy what is inside the box out as its own image">Split off as new image</button>
+    <button data-a="edcut" title="Move what is inside the box out as its own image and leave a gap here">Cut out as new image</button>
+    <button data-a="edundo">Undo</button><span class="sp"></span>
+    <button data-a="edclose">Cancel</button><button data-a="edsave">Save image</button>
+  </div>
+  <div id="edstage"><div id="edw"><canvas id="edc"></canvas><div id="edsel" hidden><i data-h="nw"></i><i data-h="n"></i><i data-h="ne"></i><i data-h="e"></i><i data-h="se"></i><i data-h="s"></i><i data-h="sw"></i><i data-h="w"></i></div></div></div>
+  <p id="ednote">Drag a box with Select box (you can start outside the picture), adjust it with the handles or drag inside it to move it, then crop to it or split it off as a separate image in the same task. An animated GIF becomes a still picture once edited.</p>
+</div>
+<div id="sheet" hidden><div><b>Your plan as an outline</b><span id="smsg"></span><textarea id="stext" readonly aria-label="Plan outline"></textarea><button data-a="sclose">Close</button></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='game-plan-map-v1',PAL=['#e6261f','#0a5cff','#00a05a','#b43ddb','#ff7a00','#0aa5b5'],INK=['#17171a','#e6261f','#0a5cff','#00a05a','#ff7a00','#b43ddb'];
+const TICK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let file=null,drive=null;const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',imgSrc=b=>b.file?drive?drive.urls[b.file]||(driveImg(b.file),BLANK):'/img/'+b.file:b.aid?'/_blob/'+b.aid:b.src,ytId=u=>(u.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)||[])[1];
+let S={nodes:{},ink:{}},saved={nodes:{},ink:{}},db=null,assets=null,ready=false;
+const ui={shape:'free',snap:true,guide:null,linking:null,proj:null,focus:null,sel:null,tool:'move',color:INK[1],adding:false,v:{x:0,y:0,k:1}};
+let hist=[],dirty=false,busy=false,timer=0,ttimer=0;
+const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const STEPS=['Starter Content','Gameplay','Progression','UI'];
+function mkJourney(pid,steps){const r=S.nodes[pid],lone=!kids(pid).length,j=mk(pid,'Player journey',true,{flow:true});j.x=r.x;j.y=r.y;(steps||[]).forEach(t=>mk(j.id,t,true));return j}
+
+// ---------- tree helpers
+const all=()=>Object.values(S.nodes);
+const kids=id=>all().filter(n=>n.parent===id).sort((a,b)=>a.o-b.o);
+const projects=()=>all().filter(n=>!n.parent).sort((a,b)=>a.o-b.o);
+const isTopic=n=>!n.parent||n.kind==='topic';
+const leaves=id=>{const n=S.nodes[id],k=kids(id),l=k.flatMap(c=>leaves(c.id));return l.length?l:isTopic(n)?[]:[n]};
+const prog=id=>{const l=leaves(id);return{d:l.filter(n=>n.done).length,t:l.length}};
+const isDone=id=>{const p=prog(id);return p.t>0&&p.d===p.t};
+const journey=()=>kids(ui.proj).find(n=>n.flow);
+const anc=id=>{const out=[];let n=S.nodes[S.nodes[id]?.parent];while(n){out.unshift(n);n=S.nodes[n.parent]}return out};
+const sub=id=>[S.nodes[id],...kids(id).flatMap(k=>sub(k.id))];
+const rootOf=id=>anc(id)[0]?.id||id;
+const stepOf=id=>[...anc(id),S.nodes[id]].find(n=>S.nodes[n.parent]?.flow);
+const stepHue=s=>s.h??(25+137.5*kids(s.parent).indexOf(s))%360;
+const newHue=f=>{const hs=kids(f.id).map(stepHue);for(let i=0;;i++){const c=(25+137.5*i)%360;if(i>40||hs.every(h=>Math.abs(((h-c)%360+540)%360-180)>=30))return c}};
+// colour inside a journey step: the step's hue, drifting a little further with every bubble away from the step
+function tone(n){const p=S.nodes[n.parent];if(!p)return null;if(p.flow)return{b:stepHue(n),o:0,d:0,s:0};
+  const t=tone(p);if(!t)return null;const i=kids(p.id).indexOf(n),s=t.d?t.s:i%2?-1:1;
+  return{b:t.b,o:Math.max(-90,Math.min(90,t.o+s*(t.d?14+i%3*4:17+(i>>1)%3*7))),d:t.d+1,s}}
+let CC={};
+function col(id){if(CC[id])return CC[id];const n=S.nodes[id],a=[...anc(id),n],t=tone(n);
+  return CC[id]=a.length<2||n.flow?'var(--ink)':t?`oklch(${Math.min(.66,.54+.035*t.d)} .17 ${Math.round(((t.b+t.o)%360+360)%360)})`:PAL[Math.max(0,kids(a[0].id).filter(k=>!k.flow).findIndex(k=>k.id===a[1].id))%PAL.length]}
+const linked=id=>all().filter(n=>n.id!==id&&((n.links||[]).includes(id)||(S.nodes[id]?.links||[]).includes(n.id)));
+function link(a,b){const A=S.nodes[a],B=S.nodes[b];if(!A||!B||a===b)return;snap();if(linked(a).includes(B)){A.links=(A.links||[]).filter(x=>x!==b);B.links=(B.links||[]).filter(x=>x!==a)}else A.links=[...(A.links||[]),b];changed()}
+function vis(){const out=[];const go=id=>{if(!S.nodes[id].flow)out.push(S.nodes[id]);kids(id).filter(k=>k.map).forEach(k=>go(k.id))};if(S.nodes[ui.focus])go(ui.focus);return out}
+const FAN=[-90,-140,-40,-115,-65,-165,-15];
+function slot(pid,cx,y){const o=sub(rootOf(pid)).filter(n=>n.map||!n.parent);
+  for(let i=0;i<80;i++){const x=cx+(i%2?1:-1)*Math.ceil(i/2)*236;if(!o.some(n=>Math.abs(n.x-x)<230&&Math.abs(n.y-y)<76))return{x,y}}return{x:cx,y}}
+function place(pid){const p=S.nodes[pid],g=S.nodes[p.parent],ks=kids(pid),k=ks.length,st=stepOf(pid);let a;
+  if(p.flow){const l=ks.at(-1);return l?{x:l.x+480,y:l.y}:{x:p.x+300,y:p.y}}
+  if(st){const dir=st===p?(ks.filter(c=>c.y>p.y).length<=ks.filter(c=>c.y<p.y).length?1:-1):p.y<st.y?-1:1;return slot(pid,p.x,p.y+dir*(st===p?140:118))}
+  if(!g){const i=ks.filter(c=>!c.flow).length,r=1+Math.floor(i/7)*.6;a=FAN[i%7]*Math.PI/180;return{x:Math.round(p.x+Math.cos(a)*320*r),y:Math.round(p.y+Math.sin(a)*240*r)}}
+  else{const b=Math.atan2(p.y-g.y,p.x-g.x);a=b+(k%2?1:-1)*Math.ceil(k/2)*.6}
+  const r=g?230:280;return{x:Math.round(p.x+Math.cos(a)*r*1.2),y:Math.round(p.y+Math.sin(a)*r*.75)}}
+function mk(parent,title,map,extra){const id=nid('n'),pos=parent?place(parent):{x:0,y:0},pp=S.nodes[parent];
+  if(pp?.flow){map=true;extra={kind:'topic',h:newHue(pp),...extra}}
+  else if(pp&&(!pp.parent||S.nodes[pp.parent]?.flow)){map=true;extra={kind:'topic',...extra}}
+  const sibs=parent?kids(parent):projects();
+  return S.nodes[id]={id,parent:parent||null,title,done:false,map:!!map,x:pos.x,y:pos.y,o:(sibs.at(-1)?.o||0)+1,blocks:[],...extra}}
+
+// ---------- saving
+function status(t,bad){const s=$('#status');s.textContent=t;s.className=bad?'bad':''}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()}
+function queue(){dirty=true;clearTimeout(timer);timer=setTimeout(flush,drive?1500:500);status('Saving…')}
+function changed(){render();queue()}
+const shot=()=>{const now={};for(const c of['nodes','ink'])now[c]=Object.fromEntries(Object.entries(S[c]).map(([id,v])=>[id,JSON.stringify(v)]));return now};
+async function flush(){if(busy||!ready)return;busy=true;
+  try{while(dirty){dirty=false;
+    if(file){let r,now;for(let i=0;i<4;i++){now=shot();r=await fetch('/api/state',{method:'PUT',headers:{'content-type':'application/json','x-mtime':String(file.mtime)},body:JSON.stringify(S)});if(r.status!==409)break;const d=await r.json();file.mtime=d.mtime;mergeIn(d.state||{})}
+      if(!r.ok)throw{message:'the save folder could not be written'};file.mtime=(await r.json()).mtime;saved=now;continue}
+    if(drive){await driveSave();continue}
+    if(!db){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){throw{message:'this browser is out of storage space'}}continue}
+    for(const c of['nodes','ink']){
+      for(const id of Object.keys(S[c])){const j=JSON.stringify(S[c][id]);if(saved[c][id]!==j){await db.doc(c+'/'+id).set(JSON.parse(j));saved[c][id]=j}}
+      for(const id of Object.keys(saved[c]))if(!S[c][id]){await db.doc(c+'/'+id).delete();delete saved[c][id]}}}
+    status(okText())
+  }catch(e){if(e?.auth)$('#gbtn').hidden=false;status('Could not save'+(e?.message?': '+e.message:'')+'. It will retry on your next change.',true)}
+  busy=false;if(dirty)queue()}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());fixSel();$('#toast').hidden=true;changed()}
+function fixSel(){if(!S.nodes[ui.proj])ui.proj=projects()[0]?.id||null;if(!S.nodes[ui.focus]||rootOf(ui.focus)!==ui.proj)ui.focus=ui.proj;if(!S.nodes[ui.sel])ui.sel=null}
+function toast(t,canUndo){$('#tmsg').textContent=t;$('#tundo').hidden=!canUndo;$('#toast').hidden=false;clearTimeout(ttimer);ttimer=setTimeout(()=>$('#toast').hidden=true,6000)}
+
+// ---------- rendering
+function render(){fixSel();renderTop();renderMap();renderPanel()}
+function renderTop(){CC={};const ps=projects();
+  $('#proj').innerHTML=ps.map(p=>`<option value="${p.id}"${p.id===ui.proj?' selected':''}>${esc(p.title||'Untitled game')}</option>`).join('');
+  $('#proj').hidden=!ps.length;$('#empty').hidden=!ready||!!ps.length;$('#tools').hidden=$('#crumbs').hidden=!ps.length;
+  const p=ui.proj?prog(ui.proj):{d:0,t:0},only=!p.t,pc=p.t?Math.round(p.d/p.t*100):0;
+  $('#bar').style.width=pc+'%';
+  $('#pct').textContent=!ui.proj?'':only?'No tasks yet':`${p.d} of ${p.t} tasks done · ${pc}%`;
+  const path=ui.focus&&ui.focus!==ui.proj?[...anc(ui.focus),S.nodes[ui.focus]]:[];
+  $('#crumbs').innerHTML=path.map((n,i)=>i<path.length-1?`<button data-a="focus" data-id="${n.id}">${esc(n.title||'Untitled')}</button><span>›</span>`:`<b>${esc(n.title||'Untitled')}</b>`).join('');
+  document.querySelectorAll('[data-a=tool]').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.tool));$('[data-a=snap]').classList.toggle('on',ui.snap);$('[data-a=snap]').setAttribute('aria-pressed',ui.snap);
+  $('#sws').innerHTML=ui.tool==='draw'?INK.map(c=>`<button class="sw${c===ui.color?' on':''}" style="--k:${c}" data-a="color" data-v="${c}" aria-label="Pen colour"></button>`).join('')+shapeSel():'';
+  $('#map').className=(ui.tool==='move'?'':ui.tool)+(ui.linking?' linking':'')}
+const SHAPES={free:'Freehand',rect:'Rectangle',square:'Square',circle:'Circle',round:'Rounded rectangle'};
+const shapeSel=()=>`<select class="shape" aria-label="Shape to draw">${Object.entries(SHAPES).map(([k,v])=>`<option value="${k}"${k===ui.shape?' selected':''}>${v}</option>`).join('')}</select>`;
+// outline of a shape dragged from one corner to the other, as a flat list of points
+function shapePts(kind,x0,y0,x1,y1){let w=x1-x0,h=y1-y0;if(kind==='square'||kind==='circle'){const m=Math.max(Math.abs(w),Math.abs(h));w=m*(w<0?-1:1);h=m*(h<0?-1:1)}
+  const x=Math.min(x0,x0+w),y=Math.min(y0,y0+h),p=[];w=Math.abs(w);h=Math.abs(h);
+  if(kind==='circle')for(let i=0;i<=48;i++)p.push(x+w/2+Math.cos(i/48*Math.PI*2)*w/2,y+h/2+Math.sin(i/48*Math.PI*2)*h/2);
+  else if(kind==='round'){const r=Math.min(w,h)*.22;[[x+w-r,y+r,-90],[x+w-r,y+h-r,0],[x+r,y+h-r,90],[x+r,y+r,180]].forEach(([cx,cy,a])=>{for(let i=0;i<=8;i++){const t=(a+i*11.25)*Math.PI/180;p.push(cx+Math.cos(t)*r,cy+Math.sin(t)*r)}});p.push(p[0],p[1])}
+  else p.push(x,y,x+w,y,x+w,y+h,x,y+h,x,y);
+  return p.map(v=>Math.round(v*10)/10)}
+const pathD=p=>p.length<4?`M${p[0]} ${p[1]}l.01 0`:'M'+p[0]+' '+p[1]+p.slice(2).reduce((s,v,i)=>s+(i%2?' ':'L')+v,'');
+// a rounded outline around a set of bubbles: convex hull of their boxes, pushed out by r
+function hull(rects,r){let P=rects.flatMap(([x,y,w,h])=>[[x-w,y-h],[x+w,y-h],[x+w,y+h],[x-w,y+h]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),half=q=>{const h=[];for(const p of q){while(h.length>1&&cr(h.at(-2),h.at(-1),p)<=0)h.pop();h.push(p)}h.pop();return h};
+  P=[...half(P),...half(P.reverse())];let A=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length];A+=p[0]*q[1]-q[0]*p[1]});if(A<0)P.reverse();
+  const sg=P.map((a,i)=>{const b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/l*r,ny=-(b[0]-a[0])/l*r;return[a[0]+nx,a[1]+ny,b[0]+nx,b[1]+ny].map(Math.round)});
+  return sg.map((s,i)=>`${i?`A${r} ${r} 0 0 1 `:'M'}${s[0]} ${s[1]}L${s[2]} ${s[3]}`).join('')+`A${r} ${r} 0 0 1 ${sg[0][0]} ${sg[0][1]}Z`}
+function renderMap(){CC={};const v=vis(),vs=new Set(v),w=$('#world');
+  w.style.transform=`translate(${ui.v.x}px,${ui.v.y}px) scale(${ui.v.k})`;
+  $('#map').style.backgroundPosition=`${ui.v.x}px ${ui.v.y}px`;
+  $('#bubs').innerHTML=v.map(n=>{const p=prog(n.id),tp=isTopic(n),dn=p.t>0&&p.d===p.t,nb=n.blocks.length,par=S.nodes[n.parent],step=par?.flow?kids(par.id).indexOf(n)+1:0,al=(n.also||[]).filter(id=>S.nodes[id]);
+    const meta=[p.t&&(tp||kids(n.id).length)?`${p.d}/${p.t} done`:'',nb?`${nb} note${nb>1?'s':''}`:''].filter(Boolean).join(' · ');
+    const tip=!n.parent?'Add a category':step?'Add a core idea to this category':'Branch a new bubble from here';
+    return`<div class="bub${n.id===ui.focus?' root':''}${tp?' topic':''}${step?' step':''}${n.flow?' flowb':''}${n.id===ui.sel?' sel':''}${dn&&!tp?' done':''}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px;--c:${col(n.id)}">
+      ${tp?'<span></span>':`<button class="ck${dn?' on':''}" data-a="tog" data-id="${n.id}" aria-label="Mark done">${TICK}</button>`}<span class="t">${esc(n.title||'Untitled')}</span>
+      <button class="plus" data-a="addmap" data-id="${n.id}" title="${tip}" aria-label="${tip}">+</button>
+      ${meta?`<small>${meta}</small>`:''}${p.t&&(tp||kids(n.id).length)?`<span class="mini"><i style="width:${p.d/p.t*100}%"></i></span>`:''}
+      ${al.length?`<span class="also" title="Also belongs to other categories">${al.map(id=>`<i style="background:${col(id)}"></i>`).join('')}</span>`:''}</div>`}).join('');
+  const box={};document.querySelectorAll('#bubs .bub').forEach(e=>box[e.dataset.id]=[e.offsetWidth/2,e.offsetHeight/2]);
+  const j=journey(),hulls=(j?kids(j.id):[]).map(s=>{const m=sub(s.id).filter(n=>vs.has(n));return m.length?`<path class="hl" style="--c:${col(s.id)}" d="${hull(m.map(n=>[n.x,n.y,...box[n.id]]),22)}"/>`:''}).join('');
+  $('#svg').innerHTML=hulls+v.filter(n=>n.id!==ui.focus).map(n=>{let p=S.nodes[n.parent];
+      if(p.flow){const st=kids(p.id).filter(k=>k.map),i=st.indexOf(n);if(i>0)return vs.has(st[i-1])?`<path class="ar" d="M${st[i-1].x} ${st[i-1].y}L${n.x} ${n.y}"/>`:'';p=S.nodes[p.parent];if(!vs.has(p))return'';return`<path class="ar" d="M${p.x} ${p.y}L${n.x} ${n.y}"/>`}
+      const m=(p.x+n.x)/2,my=(p.y+n.y)/2;
+      return`<path class="lk" stroke="${col(n.id)}" d="${stepOf(n.id)&&!p.flow?`M${p.x} ${p.y}C${p.x} ${my} ${n.x} ${my} ${n.x} ${n.y}`:`M${p.x} ${p.y}C${m} ${p.y} ${m} ${n.y} ${n.x} ${n.y}`}"/>`}).join('')+
+    v.flatMap(n=>(n.links||[]).map(id=>S.nodes[id]).filter(t=>t&&vs.has(t)).map(t=>`<linearGradient id="g${n.id}${t.id}" gradientUnits="userSpaceOnUse" x1="${n.x}" y1="${n.y}" x2="${t.x}" y2="${t.y}"><stop offset=".12" style="stop-color:${col(n.id)}"/><stop offset=".88" style="stop-color:${col(t.id)}"/></linearGradient><path class="dl" style="stroke:url(#g${n.id}${t.id})" d="M${n.x} ${n.y}L${t.x} ${t.y+.01}"/>`)).join('')+
+    Object.values(S.ink).filter(k=>k.proj===ui.proj).map(k=>`<path class="ik" data-ink="${k.id}" stroke="${esc(k.c)}" stroke-width="${+k.w||4}" d="${pathD(k.p)}"/>`).join('')+
+    (ui.guide?.x!=null?`<path class="gd" d="M${ui.guide.x} -20000V20000"/>`:'')+(ui.guide?.y!=null?`<path class="gd" d="M-20000 ${ui.guide.y}H20000"/>`:'')}
+function blockHTML(b,i){const top=`<div class="bt">${i?`<button data-a="bup" data-b="${b.id}">Move up</button>`:''}<button data-a="bdel" data-b="${b.id}">Remove</button></div>`;
+  if(b.t==='text')return`<div class="blk">${top}<textarea data-b="${b.id}" placeholder="Write anything…" aria-label="Note">${esc(b.v)}</textarea></div>`;
+  if(b.t==='img')return`<div class="blk">${top.replace('<button data-a="bdel"',`<button data-a="edit" data-b="${b.id}">Edit</button><button data-a="bdel"`)}<img alt="Attached image"${drive&&b.file?` data-f="${esc(b.file)}"`:''} src="${esc(imgSrc(b))}"></div>`;
+  if(b.t==='link'){const yt=/youtu\.?be/.test(b.url),vid=(file||drive)&&yt&&ytId(b.url);return`<div class="blk">${top}${vid?`<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${vid}" title="YouTube clip" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}<div class="vid${yt?'':' web'}"><span class="pl"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M5 3l10 6-10 6z" fill="#fff"/></svg></span><div style="flex:1;display:grid;gap:4px"><input data-b="${b.id}" value="${esc(b.label)}" placeholder="${yt?'What is this clip showing?':'Label for this link'}" aria-label="Link label"><a href="${esc(b.url)}" target="_blank" rel="noopener">${yt?'Watch on YouTube':'Open link'}: ${esc(b.url.replace(/^https:\/\/(www\.)?/,'').slice(0,48))}</a></div></div></div>`}
+  if(b.t==='sk')return`<div class="blk">${top.replace('<button data-a="bdel"',`<button data-a="skclear" data-b="${b.id}">Clear</button><button data-a="bdel"`)}<svg class="sk${ui.tool==='erase'?' erase':''}" data-b="${b.id}" viewBox="0 0 600 300">${b.s.map((k,j)=>`<path class="ik" data-j="${j}" stroke="${esc(k.c)}" stroke-width="3" d="${pathD(k.p)}"/>`).join('')}</svg></div>`;
+  return''}
+function renderPanel(){CC={};const n=S.nodes[ui.sel],p=$('#panel');if(!n){p.hidden=true;p.innerHTML='';return}
+  const j=S.nodes[rootOf(n.id)]&&kids(rootOf(n.id)).find(k=>k.flow),steps=j?kids(j.id):[],st=stepOf(n.id),isStep=st===n;
+  const sc=$('#pbody')?.scrollTop||0,pr=prog(n.id),ks=n.parent?kids(n.id):[...steps,...kids(n.id).filter(k=>!k.flow)],path=anc(n.id).filter(a=>!a.flow),tp=isTopic(n),par=S.nodes[n.parent],lk=linked(n.id),heads=!n.parent||n.flow||isStep;p.hidden=false;
+  p.innerHTML=`<div id="phead">${tp?'':`<button class="ck${isDone(n.id)?' on':''}" style="--c:${col(n.id)}" data-a="tog" data-id="${n.id}" aria-label="Mark done">${TICK}</button>`}
+    <input id="ptitle" value="${esc(n.title)}" placeholder="${!n.parent?'Name of the game':isStep?'Name this category':tp?'Name this core idea':'Name this task'}" aria-label="Name"><button data-a="close" aria-label="Close panel">Close</button></div>
+  <div id="pbody">
+    ${path.length?`<div class="path">Inside ${path.map(a=>`<button data-a="open" data-id="${a.id}">${esc(a.title||'Untitled')}</button>`).join('<span>›</span>')}</div>`:''}
+    ${isStep?'<p class="hint">A category. Press + on it to add core ideas, like Weapons or Spawn area. Everything under it sits inside its outline and shares its colour, drifting in hue the further it branches.</p>':tp&&n.parent?'<p class="hint">A core idea: a heading that groups ideas. It is not a task itself, so it has no tick. Its bar fills as the tasks under it get done.</p>':''}
+    <div class="acts">${par?.flow?`<button data-a="shift" data-id="${n.id}" data-v="-1">Move left</button><button data-a="shift" data-id="${n.id}" data-v="1">Move right</button>`:''}
+      ${par?.parent&&!par.flow?`<button data-a="pop" data-id="${n.id}">${n.map?'Tuck back into checklist':'Pop out as a bubble'}</button>`:''}
+      ${n.parent&&!n.flow&&!isStep?`<button data-a="kind" data-id="${n.id}">${tp?'Turn into a task':'Turn into a heading'}</button>`:''}
+      ${steps.length&&par&&!n.flow&&!isStep&&(par===st||!par.parent)?`<select id="mv" aria-label="Move to a category"><option value="">Move to a category…</option>${steps.filter(x=>x!==par).map(x=>`<option value="${x.id}">${esc(x.title||'Untitled')}</option>`).join('')}</select>`:''}
+      ${ui.focus!==n.id?`<button data-a="focus" data-id="${n.id}">Zoom into this as its own map</button>`:''}<button data-a="del" data-id="${n.id}">Delete</button></div>
+    ${st&&!isStep&&steps.length>1?`<h2>Also belongs to</h2><div class="acts">${steps.filter(x=>x!==st).map(x=>`<button class="chip${(n.also||[]).includes(x.id)?' on':''}" style="--c:${col(x.id)}" data-a="also" data-id="${n.id}" data-v="${x.id}" aria-pressed="${(n.also||[]).includes(x.id)}">${esc(x.title||'Untitled')}</button>`).join('')}</div>`:''}
+    ${n.parent?`<h2>Linked bubbles</h2>${lk.length?`<div class="todo">${lk.map(t=>`<div class="it"><span class="num" style="--c:${col(t.id)}"></span><button class="nm" data-a="open" data-id="${t.id}">${esc(t.title||'Untitled')}</button><button class="pop" data-a="unlink" data-id="${n.id}" data-v="${t.id}">Unlink</button></div>`).join('')}</div>`:''}
+    <div class="acts"><button data-a="link" data-id="${n.id}"${ui.linking===n.id?' class="on"':''}>${ui.linking===n.id?'Now click a bubble on the map (press here to cancel)':'Link to another bubble'}</button></div>`:''}
+    <h2>Notes, pictures and clips</h2>
+    ${n.blocks.map(blockHTML).join('')}
+    <div class="addrow"><button data-a="addtext">Text</button><button data-a="addimg">Image or GIF</button><button data-a="addlink">YouTube or link</button><button data-a="addsk">Sketch</button></div>
+    ${ui.adding?`<form class="add" id="linkform"><input id="linkurl" placeholder="Paste a YouTube or web link" aria-label="Link"><button>Add</button></form>`:''}
+    <h2>${!n.parent?'Categories':isStep?'Core ideas in this category':'Checklist inside this'}${pr.t?` · ${pr.d} of ${pr.t} done`:''}</h2>
+    <div class="todo">${ks.map((k,i)=>{const kp=prog(k.id),kt=isTopic(k),d=kp.t>0&&kp.d===kp.t,sh=kp.t&&(kt||kids(k.id).length);return`<div class="it${d&&!kt?' done':''}">${kt?`<span class="num" style="--c:${col(k.id)}"></span>`:`<button class="ck${d?' on':''}" style="--c:${col(k.id)}" data-a="tog" data-id="${k.id}" aria-label="Mark done">${TICK}</button>`}
+      <button class="nm" data-a="open" data-id="${k.id}">${esc(k.title||'Untitled')}</button>${sh||k.blocks.length?`<small>${sh?kp.d+'/'+kp.t:''}${sh&&k.blocks.length?' · ':''}${k.blocks.length?k.blocks.length+' note'+(k.blocks.length>1?'s':''):''}</small>`:''}
+      ${heads&&k.map?'':`<button class="pop" data-a="pop" data-id="${k.id}">${k.map?'On map':'Pop out'}</button>`}</div>`}).join('')}</div>
+    <form class="add" id="itemform"><input id="newitem" placeholder="${!n.parent?'Add a category, like Audio':isStep?'Add a core idea, like Weapons':'Add an item, then press Enter'}" aria-label="New item"><button>Add</button></form>
+  </div>`;
+  $('#pbody').scrollTop=sc;
+  p.querySelectorAll('textarea').forEach(grow);p.querySelectorAll('svg.sk').forEach(bindSketch)}
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
+const blk=id=>S.nodes[ui.sel]?.blocks.find(b=>b.id===id);
+
+// ---------- view
+function fit(){const v=vis(),m=$('#map').getBoundingClientRect();if(!v.length||!m.width)return;
+  const xs=v.map(n=>n.x),ys=v.map(n=>n.y),x0=Math.min(...xs)-150,x1=Math.max(...xs)+150,y0=Math.min(...ys)-110,y1=Math.max(...ys)+130;
+  const H=Math.max(200,m.height-$('#tools').offsetHeight-24),k=Math.min(1.1,m.width/(x1-x0),H/(y1-y0));ui.v={k,x:m.width/2-(x0+x1)/2*k,y:H/2-(y0+y1)/2*k};renderMap()}
+function zoom(f,cx,cy){const m=$('#map').getBoundingClientRect();cx??=m.width/2;cy??=m.height/2;const k=Math.min(2.5,Math.max(.2,ui.v.k*f));
+  ui.v.x=cx-(cx-ui.v.x)*k/ui.v.k;ui.v.y=cy-(cy-ui.v.y)*k/ui.v.k;ui.v.k=k;renderMap()}
+const toW=e=>{const m=$('#map').getBoundingClientRect();return{x:Math.round((e.clientX-m.left-ui.v.x)/ui.v.k),y:Math.round((e.clientY-m.top-ui.v.y)/ui.v.k)}};
+function reveal(id){const n=S.nodes[id],m=$('#map').getBoundingClientRect(),pr=$('#panel').getBoundingClientRect();if(!vis().includes(n))return;
+  const H=!$('#panel').hidden&&pr.left<m.right-1&&pr.top>m.top?pr.top-m.top:m.height-$('#tools').offsetHeight-12,x=n.x*ui.v.k+ui.v.x,y=n.y*ui.v.k+ui.v.y;
+  if(x<120||y<50||x>m.width-120||y>H-50){ui.v.x=m.width/2-n.x*ui.v.k;ui.v.y=H/2-n.y*ui.v.k;renderMap()}}
+function select(id,focusTitle){ui.sel=id;ui.adding=false;render();reveal(id);if(focusTitle){const t=$('#ptitle');t?.focus();t?.select()}}
+function openProj(id){ui.proj=ui.focus=id;ui.sel=null;render();fit()}
+
+// ---------- map pointer
+let drag=null;const map=$('#map'),pts=new Map,span=()=>{const[a,b]=[...pts.values()],m=map.getBoundingClientRect();return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2-m.left,y:(a[1]+b[1])/2-m.top}};
+map.addEventListener('pointerdown',e=>{if(!ready||!ui.proj||e.target.closest('button,input,#tools,#crumbs,#empty'))return;
+  e.preventDefault();if(document.activeElement?.matches?.('input,textarea,select'))document.activeElement.blur();getSelection()?.removeAllRanges();
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){if(drag?.k==='ink'){delete S.ink[drag.id];hist.pop()}else if(drag?.k==='node'&&drag.moved){drag.orig.forEach(([n,x,y])=>{n.x=x;n.y=y});hist.pop()}
+    drag={k:'pinch',...span(),k0:ui.v.k,vx:ui.v.x,vy:ui.v.y};map.setPointerCapture(e.pointerId);renderMap();return}
+  if(pts.size>2)return;
+  const b=e.target.closest('.bub'),w=toW(e);
+  if(ui.tool==='erase'&&e.target.dataset.ink){snap();delete S.ink[e.target.dataset.ink];changed();return}
+  if(ui.tool==='draw'&&!b){snap();const id=nid('k');S.ink[id]={id,proj:ui.proj,c:ui.color,w:4,p:[w.x,w.y]};renderMap();drag={k:'ink',id,x:w.x,y:w.y}}
+  else if(b){const id=b.dataset.id;drag={k:'node',id,sx:e.clientX,sy:e.clientY,moved:false,orig:sub(id).map(n=>[n,n.x,n.y])}}
+  else drag={k:'pan',sx:e.clientX,sy:e.clientY,vx:ui.v.x,vy:ui.v.y};
+  map.setPointerCapture(e.pointerId)});
+map.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,[e.clientX,e.clientY]);if(!drag)return;
+  if(drag.k==='pinch'){if(pts.size<2)return;const s=span(),k=Math.min(2.5,Math.max(.2,drag.k0*s.d/drag.d));ui.v={k,x:s.x-(drag.x-drag.vx)/drag.k0*k,y:s.y-(drag.y-drag.vy)/drag.k0*k};renderMap();return}
+  if(drag.k==='pan'){ui.v.x=drag.vx+e.clientX-drag.sx;ui.v.y=drag.vy+e.clientY-drag.sy;renderMap()}
+  else if(drag.k==='ink'&&ui.shape!=='free'){const w=toW(e),k=S.ink[drag.id];k.p=shapePts(ui.shape,drag.x,drag.y,w.x,w.y).map(Math.round);$(`[data-ink="${drag.id}"]`)?.setAttribute('d',pathD(k.p))}
+  else if(drag.k==='ink'){const w=toW(e),p=S.ink[drag.id].p,dx=w.x-p.at(-2),dy=w.y-p.at(-1);if(dx*dx+dy*dy>9/ui.v.k**2){p.push(w.x,w.y);$(`[data-ink="${drag.id}"]`)?.setAttribute('d',pathD(p))}}
+  else{const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(!drag.moved&&dx*dx+dy*dy<25)return;if(!drag.moved){drag.moved=true;snap()}
+    let ox=dx/ui.v.k,oy=dy/ui.v.k;ui.guide=null;
+    if(ui.snap){const mine=new Set(drag.orig.map(o=>o[0])),[,hx,hy]=drag.orig[0],tol=10/ui.v.k,g={};let bx=tol,by=tol;
+      vis().filter(o=>!mine.has(o)).forEach(o=>{const ax=Math.abs(o.x-hx-ox),ay=Math.abs(o.y-hy-oy);if(ax<bx){bx=ax;g.x=o.x}if(ay<by){by=ay;g.y=o.y}});
+      if(g.x!=null)ox=g.x-hx;if(g.y!=null)oy=g.y-hy;ui.guide=g}
+    drag.orig.forEach(([n,x,y])=>{n.x=Math.round(x+ox);n.y=Math.round(y+oy)});renderMap()}});
+const endDrag=e=>{pts.delete(e.pointerId);if(drag?.k==='pinch'){if(pts.size<2)drag=null;return}const d=drag;drag=null;if(!d)return;if(ui.guide){ui.guide=null;renderMap()}if(d.k==='ink')queue();else if(d.k==='node'){if(d.moved)queue();else if(ui.linking){const a=ui.linking;ui.linking=null;if(a===d.id||!S.nodes[a])render();else link(a,d.id)}else select(d.id)}};
+map.addEventListener('pointerup',endDrag);map.addEventListener('pointercancel',endDrag);
+map.addEventListener('wheel',e=>{if(e.target.closest('#empty'))return;e.preventDefault();const m=map.getBoundingClientRect();zoom(e.deltaY<0?1.12:1/1.12,e.clientX-m.left,e.clientY-m.top)},{passive:false});
+
+// ---------- sketches inside a task
+function bindSketch(svg){let st=null,el=null;const b=blk(svg.dataset.b);if(!b)return;
+  const pt=e=>{const r=svg.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*600),Math.round((e.clientY-r.top)/r.height*300)]};
+  svg.addEventListener('pointerdown',e=>{if(ui.tool==='erase'){if(e.target.dataset.j){snap();b.s.splice(+e.target.dataset.j,1);changed()}return}
+    snap();st={c:ui.color,p:pt(e)};b.s.push(st);el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('class','ik');el.setAttribute('stroke',st.c);el.setAttribute('stroke-width',3);el.setAttribute('d',pathD(st.p));svg.append(el);svg.setPointerCapture(e.pointerId)});
+  svg.addEventListener('pointermove',e=>{if(!st)return;const[x,y]=pt(e),p=st.p;if((x-p.at(-2))**2+(y-p.at(-1))**2>4){p.push(x,y);el.setAttribute('d',pathD(p))}});
+  const up=()=>{if(!st)return;st=null;queue()};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up)}
+
+// ---------- actions
+async function store(f){if(file){const r=await fetch('/api/image',{method:'POST',headers:{'content-type':f.type||'image/png'},body:f});if(!r.ok)throw{message:'the save folder could not be written'};return{file:(await r.json()).file}}
+  if(drive)return{file:await driveUpload(f)};
+  if(assets)return{aid:(await assets.upload(f)).id};
+  if(!db)return{src:await new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)})};
+  throw{message:'image uploads are not available in this view'}}
+// ---------- image editor
+let ed=null;const edc=$('#edc'),ex=()=>edc.getContext('2d');
+const edPng=c=>new Promise(ok=>c.toBlob(b=>ok(new File([b],'edit.png',{type:'image/png'})),'image/png'));
+function edUI(){document.querySelectorAll('[data-a=edtool]').forEach(b=>b.classList.toggle('on',b.dataset.v===ed.tool));const r=ed.sel,box=$('#edsel');
+  $('#edsw').innerHTML=ed.tool==='draw'?INK.map(c=>`<button class="sw${c===ui.color?' on':''}" style="--k:${c}" data-a="edcolor" data-v="${c}" aria-label="Pen colour"></button>`).join('')+shapeSel():'';
+  document.querySelectorAll('[data-a=edcrop],[data-a=edsplit],[data-a=edcut]').forEach(b=>b.disabled=!r||ed.busy);$('[data-a=edundo]').disabled=!ed.hist.length;$('[data-a=edsave]').disabled=!!ed.busy;
+  box.hidden=!r;if(r)Object.assign(box.style,{left:r.x/edc.width*100+'%',top:r.y/edc.height*100+'%',width:r.w/edc.width*100+'%',height:r.h/edc.height*100+'%'})}
+function edKeep(){const c=document.createElement('canvas');c.width=edc.width;c.height=edc.height;c.getContext('2d').drawImage(edc,0,0);ed.hist.push(c);if(ed.hist.length>15)ed.hist.shift()}
+function edRegion(){const r=ed.sel,c=document.createElement('canvas');c.width=r.w;c.height=r.h;c.getContext('2d').drawImage(edc,r.x,r.y,r.w,r.h,0,0,r.w,r.h);return c}
+async function openEd(bid){const b=blk(bid);if(!b)return;const img=new Image;let src;try{src=drive&&b.file?await driveImg(b.file):imgSrc(b)}catch{}
+  img.onload=()=>{const k=Math.min(1,2000/Math.max(img.naturalWidth,img.naturalHeight));edc.width=Math.max(1,Math.round(img.naturalWidth*k));edc.height=Math.max(1,Math.round(img.naturalHeight*k));ex().drawImage(img,0,0,edc.width,edc.height);
+    ed={bid,node:ui.sel,tool:'select',sel:null,hist:[],busy:false};$('#ed').hidden=false;edUI()};
+  img.onerror=()=>toast('That image could not be opened for editing');img.src=src||BLANK+'x'}
+{let st=null;const pt=e=>{const r=edc.getBoundingClientRect();return[Math.max(0,Math.min(edc.width,(e.clientX-r.left)/r.width*edc.width)),Math.max(0,Math.min(edc.height,(e.clientY-r.top)/r.height*edc.height))]};
+  const sg=$('#edstage');sg.addEventListener('pointerdown',e=>{if(!ed||ed.busy)return;e.preventDefault();const[x,y]=pt(e);sg.setPointerCapture(e.pointerId);
+    if(ed.tool==='draw'){edKeep();const c=ex();c.strokeStyle=c.fillStyle=ui.color;c.lineWidth=Math.max(3,Math.max(edc.width,edc.height)/220);c.lineCap=c.lineJoin='round';if(ui.shape!=='free'){st={x,y,shape:1};edUI();return}c.beginPath();c.arc(x,y,c.lineWidth/2,0,7);c.fill();c.beginPath();c.moveTo(x,y);st={x,y};edUI()}
+    else{const r=ed.sel,h=e.target.dataset?.h;
+      if(r&&h)st={x,y,h,r:{...r}};else if(r&&x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h)st={x,y,mv:1,r:{...r}};else{st={x,y};ed.sel=null}edUI()}});
+  sg.addEventListener('pointermove',e=>{if(!st||!ed)return;const[x,y]=pt(e);
+    if(st.shape){const c=ex(),p=shapePts(ui.shape,st.x,st.y,x,y);c.clearRect(0,0,edc.width,edc.height);c.drawImage(ed.hist.at(-1),0,0);c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.stroke()}
+    else if(ed.tool==='draw'){const c=ex();c.lineTo(x,y);c.stroke();c.beginPath();c.moveTo(x,y)}
+    else if(st.mv){const r=st.r;ed.sel={x:Math.round(Math.max(0,Math.min(edc.width-r.w,r.x+x-st.x))),y:Math.round(Math.max(0,Math.min(edc.height-r.h,r.y+y-st.y))),w:r.w,h:r.h};edUI()}
+    else if(st.h){const r=st.r;let l=r.x,t=r.y,R=r.x+r.w,B=r.y+r.h;if(st.h.includes('w'))l=x;if(st.h.includes('e'))R=x;if(st.h.includes('n'))t=y;if(st.h.includes('s'))B=y;
+      ed.sel={x:Math.round(Math.min(l,R)),y:Math.round(Math.min(t,B)),w:Math.round(Math.abs(R-l)),h:Math.round(Math.abs(B-t))};edUI()}
+    else{ed.sel={x:Math.round(Math.min(x,st.x)),y:Math.round(Math.min(y,st.y)),w:Math.round(Math.abs(x-st.x)),h:Math.round(Math.abs(y-st.y))};edUI()}});
+  const up=()=>{if(!st||!ed)return;st=null;if(ed.sel&&(ed.sel.w<4||ed.sel.h<4))ed.sel=null;edUI()};sg.addEventListener('pointerup',up);sg.addEventListener('pointercancel',up)}
+async function edOut(cut){if(!ed?.sel||ed.busy)return;ed.busy=true;edUI();
+  try{const piece={id:nid('b'),t:'img',...await store(await edPng(edRegion()))},n=S.nodes[ed.node];if(!n)throw{};
+    snap();n.blocks.splice(n.blocks.findIndex(b=>b.id===ed.bid)+1,0,piece);
+    if(cut){edKeep();const r=ed.sel;ex().clearRect(r.x,r.y,r.w,r.h)}ed.sel=null;changed();toast(cut?'Cut out. The piece is saved as its own image. Press Save image to keep the gap in this one.':'Split off as its own image, right under this one.')
+  }catch(e){toast('That piece could not be saved'+(e?.message?': '+e.message:''))}ed.busy=false;edUI()}
+async function addImage(f){const n=S.nodes[ui.sel];if(!n||!f||!/^image\//.test(f.type))return;status('Adding image…');
+  try{const b={id:nid('b'),t:'img',...await store(f)};
+    if(S.nodes[n.id]){snap();S.nodes[n.id].blocks.push(b);changed()}
+  }catch(e){status('');toast('That image could not be added'+(e?.message?': '+e.message:''))}}
+function outline(){const out=[],root=S.nodes[ui.proj],j=journey(),steps=j?kids(j.id):[],nm=n=>n.title||'Untitled',sn=s=>nm(s);
+  const also=n=>{const a=(n.also||[]).map(id=>S.nodes[id]).filter(s=>steps.includes(s));const l=linked(n.id).map(t=>`“${nm(t)}”${stepOf(t.id)&&stepOf(t.id)!==t?' in '+nm(stepOf(t.id)):''}`);return(a.length?` (also belongs to ${a.map(sn).join(' and ')})`:'')+(l.length?` (linked with ${l.join(', ')})`:'')};
+  const notes=(n,p)=>n.blocks.forEach(b=>{if(b.t==='text'&&b.v.trim())b.v.trim().split('\n').forEach(l=>out.push(p+l));
+    else if(b.t==='link')out.push(`${p}Reference${b.label?' ('+b.label+')':''}: ${b.url}`);
+    else if(b.t==='img')out.push(`${p}(image attached in the planner)`);else if(b.t==='sk')out.push(`${p}(sketch in the planner)`)});
+  const go=(id,d)=>{const n=S.nodes[id],pad='  '.repeat(d);out.push(`${pad}- ${isTopic(n)?`**${nm(n)}**`:`[${isDone(id)?'x':' '}] ${nm(n)}`}${also(n)}`);notes(n,pad+'  ');kids(id).forEach(k=>go(k.id,d+1))};
+  out.push(`# ${root.title||'Untitled game'}`);notes(root,'');
+  if(steps.length){out.push('','How to read this plan: the game is split into categories, and everything else hangs off them. Each category lists its core ideas with the tasks to build them. An idea listed under one category mainly lives there but is not locked to it. Ideas marked "also belongs to" are shared with other categories, and "linked with" marks bubbles in different places that matter to each other.','','## Categories');
+    steps.forEach(s=>out.push(`- ${nm(s)}`));notes(j,'');
+    steps.forEach(s=>{const p=prog(s.id),ks=kids(s.id);out.push('',`## ${sn(s)}${p.t?` (${p.d} of ${p.t} tasks done)`:''}`);notes(s,'');
+      ks.filter(k=>!isTopic(k)).forEach(k=>go(k.id,0));ks.filter(isTopic).forEach(k=>{out.push('',`### ${nm(k)}${also(k)}`);notes(k,'');kids(k.id).forEach(c=>go(c.id,0))})})}
+  const rest=kids(root.id).filter(k=>!k.flow);if(rest.length){out.push('',`## ${steps.length?'Other ideas, not in a category':'Ideas'}`);rest.forEach(k=>go(k.id,0))}
+  const p=prog(ui.proj);out.push('',`Progress: ${p.d} of ${p.t} tasks done.`);return out.join('\n').replace(/\n{3,}/g,'\n\n')}
+function example(){snap();const g=mk(null,'Monkey Market'),note=(n,v)=>n.blocks.push({id:nid('b'),t:'text',v});note(g,'Example project. A cosy shop game where a monkey runs a fruit market. Delete it whenever you like.');
+  const j=mkJourney(g.id,['Starter Content','Gameplay','Progression']),[s1,s2,s3]=kids(j.id);
+  note(s1,'What the player has the moment they spawn. They wake in a hammock behind the market and see the empty banana stand.');
+  const sp=mk(s1.id,'Spawn area');mk(sp.id,'Hammock wake-up animation',true);mk(sp.id,'Tutorial arrow to the stand',true).done=true;
+  const ch=mk(s1.id,'Character');mk(ch.id,'Monkey walk cycle',true);ch.also=[s2.id];
+  const a=mk(s2.id,'Banana stand'),m=mk(a.id,'Make banana stand',true);note(m,'Wooden stand with a striped awning. Player walks up and presses E to buy.');
+  mk(m.id,'Model the stand',false).done=true;mk(m.id,'Stock shelves with bananas',false);mk(m.id,'Price sign that updates',false);
+  const b=mk(s2.id,'Customers');mk(b.id,'Walk to a stand',true);mk(b.id,'Pay and leave happy',true);
+  const c=mk(s3.id,'Coins and upgrades');mk(c.id,'Daily earnings screen',true);c.also=[s2.id];a.links=[c.id];openProj(g.id);queue()}
+function moveTo(id,sid){const n=S.nodes[id],s=S.nodes[sid];if(!n||!s)return;snap();const pos=place(sid),dx=pos.x-n.x,dy=pos.y-n.y;sub(id).forEach(x=>{x.x+=dx;x.y+=dy});
+  n.o=(kids(sid).at(-1)?.o||0)+1;n.parent=sid;n.map=true;if(n.also)n.also=n.also.filter(a=>a!==sid);changed();reveal(id)}
+function tidy(){const j=journey();if(!j||!kids(j.id).length)return toast('Add a category first, then Tidy lines everything up under it.');snap();
+  const W=240,R=118,w=new Map,on=n=>kids(n.id).filter(k=>k.map),size=n=>{const s=Math.max(1,on(n).reduce((a,k)=>a+size(k),0));w.set(n,s);return s};
+  const to=(n,x,y)=>{const dx=x-n.x,dy=y-n.y;n.x=x;n.y=y;kids(n.id).filter(k=>!k.map).flatMap(k=>sub(k.id)).forEach(t=>{t.x+=dx;t.y+=dy})};
+  const put=(n,left,y,dir)=>{to(n,Math.round(left+w.get(n)*W/2),y);let l=left;on(n).forEach(k=>{put(k,l,y+dir*R,dir);l+=w.get(k)*W})};
+  const r0=S.nodes[j.parent];let left=r0.x+170;on(j).forEach(s=>{const up=on(s).filter(k=>k.y<s.y),dn=on(s).filter(k=>k.y>=s.y),sum=g=>g.reduce((a,k)=>a+size(k),0),wu=sum(up),wd=sum(dn),ws=Math.max(1.25,wu,wd)*W;
+    to(s,Math.round(left+ws/2),r0.y);[[up,wu,-1],[dn,wd,1]].forEach(([g,gw,dir])=>{let l=left+(ws-gw*W)/2;g.forEach(k=>{put(k,l,r0.y+dir*145,dir);l+=w.get(k)*W})});left+=ws+80});
+  ui.focus=ui.proj;changed();fit()}
+const act={
+  tog(id){snap();const v=!isDone(id);sub(id).forEach(n=>n.done=v);changed()},
+  open(id){const r=rootOf(id);if(r!==ui.proj){ui.proj=ui.focus=r}select(id);$('#hits').hidden=true},
+  close(){ui.sel=null;render()},
+  addmap(id){if(!S.nodes[id].parent)return act.addstep();snap();const n=mk(id,'',true);queue();select(n.id,true)},
+  addstep(){snap();const j=journey()||mkJourney(ui.proj);ui.focus=ui.proj;const n=mk(j.id,'',true);queue();select(n.id,true)},
+  tidy,
+  edit(_,b){openEd(b)},edtool(_,__,v){ed.tool=v;ed.sel=null;edUI()},edcolor(_,__,v){ui.color=v;edUI()},
+  edundo(){const c=ed.hist.pop();if(!c)return;edc.width=c.width;edc.height=c.height;ex().drawImage(c,0,0);ed.sel=null;edUI()},
+  edcrop(){if(!ed.sel)return;edKeep();const c=edRegion();edc.width=c.width;edc.height=c.height;ex().drawImage(c,0,0);ed.sel=null;edUI()},
+  edsplit(){edOut(false)},edcut(){edOut(true)},
+  edclose(){ed=null;$('#ed').hidden=true},
+  async edsave(){if(ed.busy)return;if(!ed.hist.length)return act.edclose();ed.busy=true;edUI();
+    try{const r=await store(await edPng(edc)),b=S.nodes[ed.node]?.blocks.find(b=>b.id===ed.bid);if(b){snap();delete b.aid;delete b.src;delete b.file;Object.assign(b,r);changed()}act.edclose()}
+    catch(e){ed.busy=false;edUI();toast('The edited image could not be saved'+(e?.message?': '+e.message:''))}},
+  snap(){ui.snap=!ui.snap;renderTop();toast(ui.snap?'Snap is on. Bubbles line up with others as you drag.':'Snap is off. Bubbles move freely.')},
+  link(id){ui.linking=ui.linking===id?null:id;render()},
+  unlink(id,_,v){link(id,v)},
+  also(id,_,v){snap();const n=S.nodes[id],a=n.also||[];n.also=a.includes(v)?a.filter(x=>x!==v):[...a,v];changed()},
+  kind(id){snap();const n=S.nodes[id];n.kind=isTopic(n)?'task':'topic';changed()},
+  shift(id,_,v){const n=S.nodes[id],st=kids(n.parent),o=st[st.indexOf(n)+ +v];if(!o)return;snap();const dx=o.x-n.x,dy=o.y-n.y;
+    sub(n.id).forEach(x=>{x.x+=dx;x.y+=dy});sub(o.id).forEach(x=>{x.x-=dx;x.y-=dy});[n.o,o.o]=[o.o,n.o];changed()},
+  pop(id){snap();const n=S.nodes[id];n.map=!n.map;changed()},
+  focus(id){ui.focus=id;render();fit()},
+  del(id){snap();const n=S.nodes[id],t=n.title||'Untitled';sub(id).forEach(x=>delete S.nodes[x.id]);if(!n.parent)Object.values(S.ink).forEach(k=>k.proj===id&&delete S.ink[k.id]);
+    ui.sel=n.parent&&S.nodes[n.parent]?n.parent:null;changed();if(!n.parent)fit();toast(`Deleted “${t}”`,true)},
+  bdel(_,b){snap();const n=S.nodes[ui.sel];n.blocks=n.blocks.filter(x=>x.id!==b);changed()},
+  bup(_,b){snap();const a=S.nodes[ui.sel].blocks,i=a.findIndex(x=>x.id===b);if(i>0)[a[i-1],a[i]]=[a[i],a[i-1]];changed()},
+  skclear(_,b){snap();blk(b).s=[];changed()},
+  addtext(){snap();const b={id:nid('b'),t:'text',v:''};S.nodes[ui.sel].blocks.push(b);changed();$(`textarea[data-b="${b.id}"]`)?.focus()},
+  addimg(){$('#file').click()},
+  addlink(){ui.adding=!ui.adding;renderPanel();$('#linkurl')?.focus()},
+  addsk(){snap();S.nodes[ui.sel].blocks.push({id:nid('b'),t:'sk',s:[]});changed()},
+  tool(_,__,v){ui.tool=v;render()},color(_,__,v){ui.color=v;renderTop()},
+  undo,zin(){zoom(1.25)},zout(){zoom(.8)},fit,
+  newproj(){snap();const n=mk(null,'');mkJourney(n.id,STEPS);queue();openProj(n.id);select(n.id,true)},
+  example,
+  copy(){const t=outline();$('#stext').value=t;$('#smsg').textContent='Select the text below and copy it.';$('#sheet').hidden=false;
+    navigator.clipboard?.writeText(t).then(()=>$('#smsg').textContent='Copied. Paste it into any AI chat and it will understand the whole plan.',()=>{})},
+  sclose(){$('#sheet').hidden=true}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!ready)return;act[b.dataset.a]?.(b.dataset.id,b.dataset.b,b.dataset.v)});
+document.addEventListener('submit',e=>{e.preventDefault();if(!ready)return;
+  if(e.target.id==='itemform'){const v=$('#newitem').value.trim();if(!v)return;snap();mk(S.nodes[ui.sel].parent?ui.sel:(journey()||mkJourney(ui.proj)).id,v,false);changed();$('#newitem').focus()}
+  if(e.target.id==='linkform'){let u=$('#linkurl').value.trim();if(!u)return;if(!/^https?:\/\//i.test(u))u='https://'+u;u=u.replace(/^http:/i,'https:');
+    try{new URL(u)}catch{return toast('That does not look like a link')}snap();S.nodes[ui.sel].blocks.push({id:nid('b'),t:'link',url:u,label:''});ui.adding=false;changed()}
+  if(e.target.id==='startform'){const v=$('#startname').value.trim();snap();const n=mk(null,v||'My game');mkJourney(n.id,STEPS);queue();openProj(n.id)}});
+let typing=null;
+document.addEventListener('focusin',e=>{if(e.target.closest('#panel')&&e.target.matches('input,textarea'))typing=null});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q')return search(t.value);
+  if(!t.closest('#panel')||t.id==='newitem'||t.id==='linkurl')return;
+  if(typing!==t){snap();typing=t}
+  if(t.id==='ptitle'){S.nodes[ui.sel].title=t.value;renderTop();renderMap()}
+  else{const b=blk(t.dataset.b);if(!b)return;if(b.t==='text'){b.v=t.value;grow(t)}else b.label=t.value}
+  queue()});
+function search(q){q=q.trim().toLowerCase();const h=$('#hits');if(!q){h.hidden=true;return}
+  const r=all().filter(n=>!n.flow&&(n.title+' '+n.blocks.map(b=>(b.v||'')+(b.label||'')).join(' ')).toLowerCase().includes(q)).slice(0,12);
+  h.innerHTML=r.map(n=>`<button data-a="open" data-id="${n.id}">${esc(n.title||'Untitled')}<small style="color:var(--mute)"> · ${esc(S.nodes[rootOf(n.id)].title)}</small></button>`).join('')||'<span style="padding:8px;display:block">Nothing found</span>';h.hidden=false}
+$('#q').addEventListener('blur',()=>setTimeout(()=>$('#hits').hidden=true,200));
+$('#proj').addEventListener('change',e=>openProj(e.target.value));
+document.addEventListener('change',e=>{if(e.target.matches('.shape')){ui.shape=e.target.value;return}if(e.target.id==='mv'&&e.target.value)moveTo(ui.sel,e.target.value)});
+$('#file').addEventListener('change',e=>{addImage(e.target.files[0]);e.target.value=''});
+document.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(f=>/^image\//.test(f.type));if(f&&ui.sel){e.preventDefault();addImage(f)}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.target.matches('input,textarea')){e.preventDefault();ed?act.edundo():undo()}if(e.key==='Escape'){$('#sheet').hidden=true;if(ed&&!ed.busy)act.edclose();if(ui.linking){ui.linking=null;render()}}});
+map.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(f){e.preventDefault();addImage(f)}});
+
+// ---------- loading
+const okText=()=>drive?'Saved to Google Drive':file?'Saved in '+file.dir+(!file.gd?.connected?'':file.gd.state==='error'?'. Google Drive: '+file.gd.msg:file.gd.state==='syncing'?', sending to Google Drive…':' and in Google Drive'):db?'All changes saved':'Saved in this browser only';
+function start(data){saved={nodes:{},ink:{}};S={nodes:data.nodes||{},ink:data.ink||{}};for(const c of['nodes','ink'])for(const id in S[c])saved[c][id]=JSON.stringify(S[c][id]);
+  all().forEach(n=>{n.blocks||=[];if(n.flow)kids(n.id).forEach((s,i)=>s.h??=(25+137.5*i)%360)});ready=true;hist=[];status(okText());
+  let last={};try{last=JSON.parse(localStorage.getItem(LS+'-ui')||'{}')}catch{}
+  if(last.snap===false)ui.snap=false;ui.proj=S.nodes[last.proj]&&!S.nodes[last.proj].parent?last.proj:projects()[0]?.id||null;ui.focus=ui.proj;render();fit()}
+addEventListener('pagehide',()=>{try{localStorage.setItem(LS+'-ui',JSON.stringify({proj:ui.proj,snap:ui.snap}))}catch{}});
+const first=ref=>new Promise((ok,no)=>{let un;un=ref.onSnapshot(s=>{if(!s.metadata.fromCache){setTimeout(()=>un?.());ok(s)}},e=>no(e))});
+async function loadFile(){const r=await fetch('/api/state');if(!r.ok)throw 0;const d=await r.json();file={dir:d.dir,mtime:d.mtime,gd:d.gdrive};ui.sel=null;start(d.state||{});fileDrive(d.gdrive)}
+// the desktop app can also keep a copy in Google Drive, which is what the phone version opens
+function fileDrive(g){if(!file||!g)return;const was=JSON.stringify(file.gd);file.gd=g;const b=$('#gbtn');b.hidden=!g.available;b.textContent=g.connected?'Google Drive: on':g.signingIn?'Waiting for Google…':'Connect Google Drive';
+  b.title=g.connected?'Your plans are also kept in a Game Plan Map folder in your Google Drive, shared with the phone version. Click to disconnect.':'Also keep your plans in your Google Drive so the phone version can open them';
+  if(was!==JSON.stringify(g)&&!dirty&&!busy&&ready)status(okText(),g.connected&&g.state==='error')}
+$('#folder').onclick=async()=>{await flush();try{const d=await(await fetch('/api/folder',{method:'POST'})).json();if(d.cancelled)return;file={dir:d.dir,mtime:d.mtime,gd:d.gdrive};ui.sel=null;start(d.state||{});toast('Now saving in '+d.dir)}catch{toast('That folder could not be used')}};
+// if the files changed underneath (a sync from another computer), pick the new version up when the window comes back
+async function filePull(){if(!file||!ready||busy||ed)return;try{const m=await(await fetch('/api/mtime')).json();fileDrive(m.gdrive);if(m.mtime===file.mtime||busy)return;
+    const d=await(await fetch('/api/state')).json();if(busy)return;file.mtime=d.mtime;if(mergeIn(d.state||{}))toast(file.gd?.connected?'Loaded newer changes from Google Drive':'Loaded newer changes from the save folder')}catch{}}
+addEventListener('focus',filePull);setInterval(filePull,5000);
+// ---------- Google Drive (the phone and web version). Active only when the page carries a Google client id and is not the desktop or Claude version.
+// Everything lives in a "Game Plan Map" folder this app creates in the person's Drive: plans.json plus images/<name>.
+const GID=document.querySelector('meta[name=gpm-google-client]')?.content.trim(),GAPI='https://www.googleapis.com/drive/v3/',GUP='https://www.googleapis.com/upload/drive/v3/files',GTOK=LS+'-gtok';
+let gclient=null,gwait=null;
+const gsi=()=>new Promise((ok,no)=>{if(window.google?.accounts?.oauth2)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=no;document.head.append(s)});
+// must be called from a tap: Google opens its sign-in window
+function gAsk(){return new Promise((ok,no)=>{gwait={ok,no};
+  gclient||=google.accounts.oauth2.initTokenClient({client_id:GID,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>r?.access_token?gwait.ok(r):gwait.no(r),error_callback:e=>gwait.no(e)});
+  gclient.requestAccessToken({prompt:''})}).then(r=>{const t={t:r.access_token,x:Date.now()+(+r.expires_in||3600)*1000-60000};try{sessionStorage.setItem(GTOK,JSON.stringify(t))}catch{}return t})}
+async function gapi(url,o={}){if(!drive.tok||Date.now()>drive.tok.x)throw{auth:true,message:'your Google sign-in ran out, tap Reconnect Drive'};
+  const r=await fetch(url,{...o,headers:{...o.headers,authorization:'Bearer '+drive.tok.t}});
+  if(r.status===401){drive.tok=null;throw{auth:true,message:'your Google sign-in ran out, tap Reconnect Drive'}}
+  if(!r.ok)throw{message:'Google Drive answered with an error ('+r.status+')'};return r}
+const gjson=async(url,o)=>(await gapi(url,o)).json();
+const gq=q=>GAPI+'files?fields=nextPageToken,files(id,name,headRevisionId)&pageSize=1000&q='+encodeURIComponent(q+' and trashed=false');
+const FOLDER='application/vnd.google-apps.folder';
+function gbody(meta,blob){const f=new FormData;f.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));f.append('file',blob);return f}
+async function gfolder(name,parent){const got=(await gjson(gq(`name='${name}' and mimeType='${FOLDER}' and '${parent}' in parents`))).files[0];
+  return got?got.id:(await gjson(GAPI+'files?fields=id',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,mimeType:FOLDER,parents:[parent]})})).id}
+const gplans=async()=>(await gjson(gq(`name='plans.json' and '${drive.dir}' in parents`))).files[0];
+// fold what is in Drive into what is open here: anything changed here since the last save wins, everything else follows Drive
+function mergeIn(remote){let diff=false;for(const c of['nodes','ink']){const R=remote[c]||{},L=S[c];
+    for(const id in R){const j=JSON.stringify(R[id]),mine=L[id]&&JSON.stringify(L[id]);if(mine===j)continue;if(mine?mine===saved[c][id]:!saved[c][id]){L[id]=JSON.parse(j);diff=true}}
+    for(const id of Object.keys(L))if(!R[id]&&saved[c][id]===JSON.stringify(L[id])){delete L[id];diff=true}
+    saved[c]=Object.fromEntries(Object.entries(R).map(([id,v])=>[id,JSON.stringify(v)]))}
+  for(let more=true;more;){more=false;for(const n of Object.values(S.nodes))if(n.parent&&!S.nodes[n.parent]){delete S.nodes[n.id];more=diff=true}}
+  for(const n of Object.values(S.nodes))n.blocks||=[];
+  if(diff){hist=[];if(!S.nodes[ui.proj]){ui.proj=projects()[0]?.id||null;ui.focus=ui.proj}if(!S.nodes[ui.focus])ui.focus=ui.proj;render()}return diff}
+async function drivePull(){const f=await gplans();if(!f){drive.id=null;return false}drive.id=f.id;if(f.headRevisionId===drive.rev)return false;
+  const remote=await gjson(GAPI+'files/'+f.id+'?alt=media');drive.rev=f.headRevisionId;return mergeIn(remote)}
+async function driveSave(){await drivePull();const body=new Blob([JSON.stringify(S)],{type:'application/json'}),now=shot();
+  const r=drive.id?await gjson(GUP+'/'+drive.id+'?uploadType=media&fields=id,headRevisionId',{method:'PATCH',headers:{'content-type':'application/json'},body})
+    :await gjson(GUP+'?uploadType=multipart&fields=id,headRevisionId',{method:'POST',body:gbody({name:'plans.json',parents:[drive.dir]},body)});
+  drive.id=r.id;drive.rev=r.headRevisionId;saved=now}
+async function driveNames(){drive.ids={};let page='';do{const d=await gjson(gq(`'${drive.imgs}' in parents`)+(page?'&pageToken='+page:''));for(const f of d.files)drive.ids[f.name]=f.id;page=d.nextPageToken}while(page)}
+function driveImg(name){return drive.loads[name]||=(async()=>{if(!drive.ids[name])await driveNames();if(!drive.ids[name])throw 0;
+    const u=URL.createObjectURL(await(await gapi(GAPI+'files/'+drive.ids[name]+'?alt=media')).blob());drive.urls[name]=u;
+    document.querySelectorAll('img[data-f]').forEach(i=>{if(i.dataset.f===name)i.src=u});return u})().catch(e=>{delete drive.loads[name];throw e})}
+async function driveUpload(f){const ext=({'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp'})[f.type]||'png',name=Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'.'+ext;
+  const r=await gjson(GUP+'?uploadType=multipart&fields=id',{method:'POST',body:gbody({name,parents:[drive.imgs]},f)});drive.ids[name]=r.id;drive.urls[name]=URL.createObjectURL(f);return name}
+async function driveOpen(tok){drive={tok,dir:null,imgs:null,id:null,rev:null,ids:{},urls:{},loads:{}};status('Opening your Google Drive…');
+  drive.dir=await gfolder('Game Plan Map','root');drive.imgs=await gfolder('images',drive.dir);
+  const f=await gplans();let data=null;if(f){drive.id=f.id;drive.rev=f.headRevisionId;data=await gjson(GAPI+'files/'+f.id+'?alt=media')}
+  $('#gate').hidden=true;$('#gbtn').hidden=true;
+  if(data)return start(data);
+  let d={};try{d=JSON.parse(localStorage.getItem(LS)||'{}')}catch{}start(d);if(Object.keys(S.nodes).length){saved={nodes:{},ink:{}};queue()}}
+function driveGate(){const msg=t=>$('#gmsg').textContent=t;$('#gate').hidden=false;status('Not signed in yet');
+  gsi().catch(()=>msg('Google sign-in could not be loaded. Check your connection and reopen the page.'));
+  $('#gin').onclick=async()=>{if(!window.google?.accounts?.oauth2)return msg('Google sign-in is still loading. Try again in a moment.');msg('');
+    try{const t=await gAsk();await driveOpen(t)}catch(e){drive=null;msg(e?.type==='popup_closed'?'The sign-in window was closed before it finished.':e?.type==='popup_failed_to_open'?'Your browser blocked the sign-in window. Allow pop-ups for this page and try again.':'Google Drive could not be opened'+(e?.message?': '+e.message:'')+'.')}};
+  $('#gskip').onclick=()=>{$('#gate').hidden=true;let d={};try{d=JSON.parse(localStorage.getItem(LS)||'{}')}catch{}start(d)}}
+$('#gbtn').onclick=async()=>{if(file){try{if(file.gd?.connected){if(!confirm('Stop keeping your plans in Google Drive? Your plans stay on this computer and in Drive, they just stop syncing.'))return;fileDrive(await(await fetch('/api/drive/disconnect',{method:'POST'})).json())}
+    else{fileDrive(await(await fetch('/api/drive/connect',{method:'POST'})).json());toast('Finish signing in to Google in the browser window that just opened')}}catch{toast('Google Drive could not be reached')}return}
+  try{await gsi();drive.tok=await gAsk();$('#gbtn').hidden=true;queue()}catch{toast('Google sign-in did not finish')}};
+async function driveCheck(){if(!drive||!ready||dirty||busy||ed)return;busy=true;try{if(await drivePull())toast('Loaded newer changes from Google Drive')}catch(e){if(e?.auth)$('#gbtn').hidden=false}busy=false;if(dirty)queue()}
+addEventListener('focus',driveCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)driveCheck()});
+async function boot(){
+  if(GID&&!window.claude?.use&&location.hostname!=='127.0.0.1'){let t=null;try{t=JSON.parse(sessionStorage.getItem(GTOK))}catch{}
+    if(t&&Date.now()<t.x){try{gsi().catch(()=>{});return await driveOpen(t)}catch{drive=null}}return driveGate()}
+  if(location.protocol==='http:'&&location.hostname==='127.0.0.1'){try{await loadFile();$('#folder').hidden=false;return}catch{}}
+  if(!window.claude?.use){let d={};try{d=JSON.parse(localStorage.getItem(LS)||'{}')}catch{}return start(d)}
+  const slow=setTimeout(()=>status('Still reaching your saved plans…'),10000);
+  try{[db,assets]=await Promise.all([claude.use('db'),claude.use('assets')]);
+    if(!db){clearTimeout(slow);let d={};try{d=JSON.parse(localStorage.getItem(LS)||'{}')}catch{}return start(d)}
+    const[a,b]=await Promise.all([first(db.collection('nodes')),first(db.collection('ink'))]);clearTimeout(slow);
+    const pick=s=>Object.fromEntries(s.docs.map(d=>[d.id,JSON.parse(JSON.stringify(d.data()))]));start({nodes:pick(a),ink:pick(b)})
+  }catch(e){clearTimeout(slow);status('Your saved plans could not be loaded. Reopen the page to try again.',true)}}
+new ResizeObserver(()=>{}).observe(map);
+renderTop();boot();
+// offer to install as a desktop app where the Claude desktop app allows it
+window.claude?.use?.('desktop').then(async d=>{if(!d?.install||d.fs)return;const b=$('#inst'),st=await d.install.state();
+  if(st==='available'){b.hidden=false;b.onclick=()=>d.install.request()?.catch?.(()=>toast('The app could not be installed from here'))}
+  else if(st==='installed'&&d.install.open){b.textContent='Open desktop app';b.hidden=false;b.onclick=()=>d.install.open()}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
